@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>URL Shortener</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>🔗 URL Shortener</h1>
+      <p class="subtitle">Paste a link and get a short, shareable URL.</p>
+    </header>
+
+    <form id="shortenForm" method="POST" novalidate>
+      <input name="long_url" id="longUrl" type="url" placeholder="Enter your long URL (e.g. example.com or https://...)" required>
+      <button type="submit">Shorten</button>
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if short_url %}
+      <section class="result">
+        <label>Shortened URL</label>
+        <div class="short-row">
+          <a id="shortUrl" href="{{ short_url }}" target="_blank">{{ short_url }}</a>
+          <button id="copyBtn" type="button">📋 Copy</button>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="recent">
+      <h2>Recent</h2>
+      {% if recent %}
+        <table>
+          <thead><tr><th>Short</th><th>Original</th><th>Clicks</th></tr></thead>
+          <tbody>
+            {% for r in recent %}
+              <tr>
+                <td><a href="{{ url_for('redirect_to_url', short_code=r['short_code'], _external=True) }}" target="_blank">{{ request.host_url }}{{ r['short_code'] }}</a></td>
+                <td class="mono">{{ r['long_url'] }}</td>
+                <td>{{ r['clicks'] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No shortened URLs yet.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
